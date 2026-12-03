@@ -1,9 +1,9 @@
 # Despliegue de SaaS
 
 - Repositorio: https://github.com/MrP4bloManzo/SaaS
-- Frontend previsto: https://mrp4blomanzo.github.io/SaaS/
+- Frontend publicado: https://mrp4blomanzo.github.io/SaaS/
 - Proyecto Supabase: qgfnfpxjenjzmmdctqtp
-- API prevista: https://qgfnfpxjenjzmmdctqtp.supabase.co/functions/v1/fieldconnect-api
+- API desplegada: https://qgfnfpxjenjzmmdctqtp.supabase.co/functions/v1/fieldconnect-api
 - Esquema privado: fieldconnect_saas
 
 El workflow `.github/workflows/pages.yml` instala dependencias, ejecuta pruebas, construye la web y publica con GitHub Pages al actualizar `main`.
@@ -20,3 +20,11 @@ La base y la API se despliegan por separado. No basta con publicar el frontend p
 6. Revisar RLS y permisos del esquema, comprobar login, rechazo de peticiones anónimas y acceso a datos. Verificar Storage privado y Realtime con las credenciales del entorno del proyecto nuevo.
 
 La documentación en `ORIGINAL-FIELDCONNECT.md` y `SUPABASE.md` describe el proyecto anterior y se conserva solo como referencia histórica.
+
+## Estado verificado
+
+Despliegue completado en el proyecto SaaS (`qgfnfpxjenjzmmdctqtp`). La función `fieldconnect-api` está activa y prioriza las claves modernas de `SUPABASE_SECRET_KEYS`; conserva el respaldo de `SUPABASE_SERVICE_ROLE_KEY` para entornos anteriores.
+
+Se verificaron los accesos de administrador y directivo, consultas de tickets, catálogos, analítica y notificaciones, cookies HttpOnly/Secure/Partitioned, CORS y rechazo de solicitudes sin sesión u orígenes ajenos. Storage usa un bucket privado y pasó una carga temporal y descarga firmada con limpieza posterior. El WebSocket autenticado de notificaciones pasó la conexión al canal privado; el navegador mostró el panel y el estado conectado en tiempo real.
+
+Las cuentas de producción son nuevas. Sus accesos se guardan únicamente en `.local/ACCESOS-SAAS-PRODUCCION.txt`; los accesos de `dev:saas` continúan siendo independientes. No se importaron datos del proyecto FieldConnect original. El token temporal de administración se conserva localmente y no forma parte de la aplicación publicada.
