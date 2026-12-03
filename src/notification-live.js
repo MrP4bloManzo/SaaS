@@ -42,7 +42,7 @@ function attachNotificationSocket(socket,{authenticate,subscribe,timers=globalTh
   return ()=>end(1000,'Closed');
 }
 
-function createNotificationSubscription(createClient,baseUrl,serverKey){
+function createNotificationSubscription(createClient,baseUrl,serverKey,topicPrefix='saas:notifications:'){
   return async(userId,onChange,onError)=>{
     if(!baseUrl||!serverKey)throw new Error('Realtime is not configured');
     const client=createClient(baseUrl,serverKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
@@ -53,7 +53,7 @@ function createNotificationSubscription(createClient,baseUrl,serverKey){
     const fail=()=>{if(stopped)return;if(!settled){settled=true;rejectJoin(new Error('Realtime unavailable'));}else onError();};
     const timeout=setTimeout(fail,10000);
     try{
-      channel=client.channel('saas:notifications:'+userId,{config:{private:true}})
+      channel=client.channel(topicPrefix+userId,{config:{private:true}})
         .on('broadcast',{event:'changed'},()=>{if(joined&&!stopped)onChange();})
         .subscribe((status,error)=>{
           if(status==='SUBSCRIBED'&&!settled){settled=true;joined=true;clearTimeout(timeout);resolveJoin();}

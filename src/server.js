@@ -18,6 +18,11 @@ app.disable("x-powered-by");
 app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'none'"],scriptSrc:["'self'"],styleSrc:["'self'","'unsafe-inline'",'https://fonts.googleapis.com'],imgSrc:["'self'",'data:','blob:',...(storageOrigin?[storageOrigin]:[])],fontSrc:["'self'",'https://fonts.gstatic.com'],connectSrc:["'self'",...(storageOrigin?[storageOrigin]:[]),...(storageOrigin?[storageOrigin.replace('https:','wss:').replace('http:','ws:')]:[])],frameSrc:[...(storageOrigin?[storageOrigin]:[])],objectSrc:["'none'"],baseUri:["'none'"],formAction:["'self'"],upgradeInsecureRequests:null}}}));
 app.use('/api',(req,res,next)=>{res.setHeader('Cache-Control','no-store');next();});
 app.use(express.json({ limit: "8mb" }));
+app.get(['/', '/index.html'], (req, res, next) => {
+  if (!app.locals.indexHtml) return next();
+  res.setHeader('Cache-Control', 'no-store');
+  res.type('html').send(app.locals.indexHtml);
+});
 app.use(express.static(path.join(__dirname, "..", "public")));
 
 require("./api")(app, { pool, auth, bcrypt, analytics:require("./analytics"), randomUUID:require("crypto").randomUUID, storage:require('./evidence-storage')({baseUrl:process.env.SUPABASE_URL,apiKey:process.env.SUPABASE_SERVICE_ROLE_KEY}) });

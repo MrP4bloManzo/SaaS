@@ -5,12 +5,14 @@
   "description": "Plataforma de gestión de servicios, equipos y reportes",
   "main": "src/server.js",
   "scripts": {
+    "demos:prepare": "node scripts/company-demos.js prepare",
+    "demo:empresa": "node scripts/company-demos.js serve",
     "dev:saas": "node scripts/dev-saas.js",
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "db:init": "node src/init-db.js",
     "db:demo": "node src/init-db.js --demo",
-    "test": "node --test tests/database.test.js tests/fetch-router.test.js tests/session-ui.test.js tests/notification-live.test.js tests/evidence-storage.test.js tests/report-pdf.test.js tests/local-pool.test.js tests/branding.test.js",
+    "test": "node --test tests/database.test.js tests/fetch-router.test.js tests/session-ui.test.js tests/notification-live.test.js tests/evidence-storage.test.js tests/report-pdf.test.js tests/local-pool.test.js tests/branding.test.js tests/company-demos.test.js tests/demo-deployment.test.js",
     "build:web": "node scripts/build-pages.js",
     "build:edge": "node scripts/build-edge.js"
   },

@@ -1,5 +1,6 @@
 const fs=require('fs');
 const path=require('path');
+require('./build-demo-catalog');
 // Recorrer solo los directorios del proyecto evita resolver ancestros del
 // perfil de Windows que pueden estar restringidos en un sandbox.
 function copyTree(source,target){
@@ -23,7 +24,7 @@ fs.rmSync(output,{recursive:true,force:true});
 fs.mkdirSync(output,{recursive:true});
 copyTree(path.join(root,'public'),path.join(root,'dist'));
 // Keep the existing branch-based Pages entrypoint functional as well.
-for(const name of ['index.html','404.html','aviso-de-privacidad.html','politica-de-cookies.html','terminos-de-uso.html','legal.css','not-found.js','app.js','notification-stream.js','styles.css','config.js','analytics.js','report-pdf.js','saas-redesign.css']) {
+for(const name of ['index.html','404.html','aviso-de-privacidad.html','politica-de-cookies.html','terminos-de-uso.html','legal.css','not-found.js','app.js','notification-stream.js','styles.css','config.js','demo-catalog.js','demo-context.js','analytics.js','report-pdf.js','saas-redesign.css']) {
   fs.copyFileSync(path.join(root,'public',name),path.join(root,name));
 }
 copyTree(vendor,path.join(root,'vendor'));

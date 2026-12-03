@@ -1,6 +1,6 @@
 // Server-only adapter. Credentials never leave the backend.
-function createEvidenceStorage({baseUrl,apiKey,fetchImpl=fetch}) {
-  const bucket='saas-evidence';
+function createEvidenceStorage({baseUrl,apiKey,fetchImpl=fetch,bucket='saas-evidence'}) {
+  if(!/^[a-z0-9][a-z0-9-]*$/.test(bucket))throw new Error('Invalid evidence bucket');
   const root=String(baseUrl||'').replace(/\/$/,'');
   const objectPath=path=>bucket+'/'+path.split('/').map(encodeURIComponent).join('/');
   const unavailable=()=>Object.assign(new Error('No se pudo acceder al almacenamiento. Intenta nuevamente.'),{status:503});

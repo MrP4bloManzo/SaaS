@@ -1,7 +1,8 @@
 // Opaque credentials are hashed at rest. Browser credentials travel only in an
 // HttpOnly cookie; bearer credentials remain available to trusted API clients.
-function createSessionAuth({pool,randomUUID,digest,secureCookies=true,allowedOrigins=[]}){
-  const cookieName=secureCookies?'__Host-fc_session':'fc_session';
+function createSessionAuth({pool,randomUUID,digest,secureCookies=true,allowedOrigins=[],cookieScope=''}){
+  if(cookieScope&&!/^[a-z][a-z0-9_]*$/.test(cookieScope))throw new Error('Invalid cookie scope');
+  const cookieName=(secureCookies?'__Host-fc_session':'fc_session')+(cookieScope?'_'+cookieScope:'');
   const origins=new Set(allowedOrigins);
   const validId=value=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
   const parse=(token,prefix)=>{
