@@ -1,7 +1,7 @@
 /* ==========================================================================
-   FieldConnect Group — Rediseño visual (overrides)
+   SaaS — Rediseño visual (overrides)
    Cargar DESPUÉS de public/styles.css:
-   <link rel="stylesheet" href="./fieldconnect-redesign.css">
+   <link rel="stylesheet" href="./saas-redesign.css">
    Solo CSS: no cambia marcado ni comportamiento. Respeta [hidden], :disabled
    y [aria-pressed]. Sin pseudo-elementos sobre controles ni overflow global.
    ========================================================================== */
@@ -169,7 +169,7 @@ td{font-variant-numeric:tabular-nums}
 .report-export-actions .tiny,.report-export-actions .muted{margin-right:auto}
 
 /* ---------- Login ---------- */
-.login-story:before{background:linear-gradient(110deg,rgba(15,43,71,.97),rgba(22,58,95,.86) 70%),url('./assets/field-operations.webp') 65% center/cover}
+.login-story:before{background:linear-gradient(110deg,rgba(15,43,71,.97),rgba(22,58,95,.86) 70%)}
 .login-side{background:var(--fc-surface)}
 .login-panel h2{letter-spacing:-.03em;color:var(--fc-ink)}
 .login-panel .primary{min-height:48px;align-items:center}
@@ -326,3 +326,16 @@ input,select,textarea{max-width:100%}
  .notification-item{padding:14px}.notification-item-heading{flex-wrap:wrap;gap:8px}.notification-actions{width:100%}.notification-actions button{flex:1 1 145px;min-height:44px}.notification-toolbar{gap:8px}.notification-toolbar p{max-width:none}
  .state-checkboxes{grid-template-columns:repeat(2,minmax(0,1fr))}.pagination-actions{flex-wrap:wrap}.pagination-actions button{min-height:44px}
 }
+/* Identidad neutral de la plataforma. */
+:root{--fcg-navy:#252448;--fcg-blue:#635bff;--fc-navy:#252448;--fc-navy-900:#191831;--fc-blue:#635bff;--fc-blue-600:#5148df;--fc-blue-50:#f0efff;--fc-teal:#0d9488;--fc-canvas:#f6f7fb}
+.login-story{background:#1d1b3b}
+.login-story:before{background:radial-gradient(ellipse at 85% 15%,#635bff60,transparent 55%),radial-gradient(ellipse at 10% 95%,#9b8aff35,transparent 55%),linear-gradient(145deg,#17152c,#2d295b)}
+.official-logo{object-fit:contain;object-position:center;background:transparent;border-radius:14px;width:64px;height:64px}
+.login-brand .official-logo{width:54px;height:54px}
+.login-brand>span{font-size:25px;letter-spacing:-.6px}
+.login-brand small{font-size:9px;letter-spacing:3px;color:#c7c4ff}
+.nav-logo{width:36px!important;height:36px!important;border-radius:10px}
+.brand{gap:10px}
+.story-copy h1 span{color:#c7c4ff}
+.login-panel .eyebrow{color:#635bff}
+@media(max-width:900px){.login-brand .official-logo{width:46px;height:46px}}

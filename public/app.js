@@ -42,7 +42,7 @@ function formSnapshot(form){return JSON.stringify(Array.from(form.elements).filt
 function rememberForms(modal){modal.querySelectorAll('form').forEach(f=>formBaselines.set(f,formSnapshot(f)));}
 function dirtyForms(except){const m=document.getElementById('modal-backdrop');return m?Array.from(m.querySelectorAll('form')).filter(f=>f!==except&&formBaselines.has(f)&&formBaselines.get(f)!==formSnapshot(f)):[];}
 let activeAppDialog=null,appDialogQueue=Promise.resolve(),dialogGeneration=0;
-function appDialog({kind='confirm',title='FieldConnect Group',message='',confirmText='Aceptar',cancelText='Cancelar',fieldLabel='Motivo',maxLength=2000,danger=false}={}){
+function appDialog({kind='confirm',title='SaaS',message='',confirmText='Aceptar',cancelText='Cancelar',fieldLabel='Motivo',maxLength=2000,danger=false}={}){
   const generation=dialogGeneration;
   const pending=appDialogQueue.then(()=>{
     if(generation!==dialogGeneration)return kind==='prompt'?null:false;
@@ -51,7 +51,7 @@ function appDialog({kind='confirm',title='FieldConnect Group',message='',confirm
       dialog.id='fc-dialog';dialog.className='fc-dialog';
       dialog.setAttribute('role',kind==='prompt'?'dialog':'alertdialog');dialog.setAttribute('aria-modal','true');
       dialog.setAttribute('aria-labelledby','fc-dialog-title');dialog.setAttribute('aria-describedby','fc-dialog-message');
-      dialog.innerHTML='<form id="fc-dialog-form" class="fc-dialog-content"><div class="fc-dialog-symbol'+(danger?' is-danger':'')+'" aria-hidden="true">'+(kind==='prompt'?'✎':kind==='alert'?'i':'!')+'</div><p class="eyebrow">FieldConnect Group</p><h2 id="fc-dialog-title">'+esc(title)+'</h2><p id="fc-dialog-message">'+esc(message)+'</p>'+(kind==='prompt'?'<label>'+esc(fieldLabel)+'<textarea name="dialog_value" required maxlength="'+Number(maxLength)+'" rows="4" placeholder="Escribe el motivo para continuar"></textarea></label>':'')+'<div class="fc-dialog-actions">'+(kind!=='alert'?'<button type="button" class="secondary" data-dialog-cancel>'+esc(cancelText)+'</button>':'')+'<button type="submit" class="primary'+(danger?' fc-dialog-danger':'')+'">'+esc(confirmText)+'</button></div></form>';
+      dialog.innerHTML='<form id="fc-dialog-form" class="fc-dialog-content"><div class="fc-dialog-symbol'+(danger?' is-danger':'')+'" aria-hidden="true">'+(kind==='prompt'?'✎':kind==='alert'?'i':'!')+'</div><p class="eyebrow">SaaS</p><h2 id="fc-dialog-title">'+esc(title)+'</h2><p id="fc-dialog-message">'+esc(message)+'</p>'+(kind==='prompt'?'<label>'+esc(fieldLabel)+'<textarea name="dialog_value" required maxlength="'+Number(maxLength)+'" rows="4" placeholder="Escribe el motivo para continuar"></textarea></label>':'')+'<div class="fc-dialog-actions">'+(kind!=='alert'?'<button type="button" class="secondary" data-dialog-cancel>'+esc(cancelText)+'</button>':'')+'<button type="submit" class="primary'+(danger?' fc-dialog-danger':'')+'">'+esc(confirmText)+'</button></div></form>';
       let settled=false;
       const finish=value=>{
         if(settled)return;settled=true;
@@ -129,7 +129,7 @@ function errorPanel(err,{retry='retry-boot',id='',session=false}={}){
   const missing=err.status===404,forbidden=err.status===403;
   const title=missing?'No encontramos lo que buscas':forbidden?'No tienes acceso a esta sección':'No pudimos cargar la información';
   const message=missing?'El enlace no existe o el registro ya no está disponible.':forbidden?'Tu cuenta no tiene permiso para consultar este contenido.':(err.message||'El servicio no está disponible en este momento.');
-  return '<section class="feedback-panel" role="alert"><div class="feedback-code" aria-hidden="true">'+(missing?'404':forbidden?'403':'!')+'</div><div class="eyebrow">FieldConnect Group</div><h1>'+title+'</h1><p>'+esc(message)+'</p>'+(session?'<p>Tu sesión se conserva. Puedes volver a intentar.</p>':'')+'<div class="feedback-actions">'+(!missing&&!forbidden?'<button class="primary" data-act="'+esc(retry)+'" data-id="'+esc(id)+'">Reintentar</button>':'')+'<button class="'+(missing||forbidden?'primary':'secondary')+'" data-act="return-panel">Volver al panel</button></div></section>';
+  return '<section class="feedback-panel" role="alert"><div class="feedback-code" aria-hidden="true">'+(missing?'404':forbidden?'403':'!')+'</div><div class="eyebrow">SaaS</div><h1>'+title+'</h1><p>'+esc(message)+'</p>'+(session?'<p>Tu sesión se conserva. Puedes volver a intentar.</p>':'')+'<div class="feedback-actions">'+(!missing&&!forbidden?'<button class="primary" data-act="'+esc(retry)+'" data-id="'+esc(id)+'">Reintentar</button>':'')+'<button class="'+(missing||forbidden?'primary':'secondary')+'" data-act="return-panel">Volver al panel</button></div></section>';
 }
 let activeRequests=0,detailRequest=0,lastTicketOptions={};
 function networkActivity(delta){
@@ -162,7 +162,7 @@ async function api(url, options) {
   const headers = Object.assign({ "Content-Type":"application/json", "X-FC-Client":"browser", "X-FC-CSRF":"1" }, options.headers || {});
   const token=state.token;
   let response;
-  try{response=await fetch((window.FIELDCONNECT_CONFIG?.apiBase || "") + url, Object.assign({signal:AbortSignal.timeout(45000)}, options, { headers:headers, credentials:"include" }));}
+  try{response=await fetch((window.SAAS_CONFIG?.apiBase || "") + url, Object.assign({signal:AbortSignal.timeout(45000)}, options, { headers:headers, credentials:"include" }));}
   catch{throw Object.assign(new Error('No se pudo conectar. Revisa tu conexión e intenta nuevamente.'),{status:0});}
   const data = await response.json().catch(() => ({}));
   if (response.status === 401 && url !== "/api/auth/login") {
@@ -175,7 +175,7 @@ async function api(url, options) {
   }finally{if(!background)networkActivity(-1);}
 }
 function loginView(error) {
- app.innerHTML=`<main class="login-page"><section class="login-story"><div class="login-brand"><img class="official-logo" src="./assets/fieldconnect-logo-clean.png" alt="FieldConnect Group"><span>FieldConnect<br><small>GROUP</small></span></div><div class="story-copy"><div class="eyebrow">Operaciones de ingeniería de campo</div><h1>Tu operación.<br><span>En conexión.</span></h1><p>Personas, servicios y resultados en un solo centro de control.</p><div class="story-flow"><span>Coordina</span><span>Supervisa</span><span>Resuelve</span></div></div><p class="story-footer">Conectando tecnología en todas partes.</p></section><section class="login-side"><form id="login-form" class="panel login-panel"><div class="eyebrow">Bienvenido a FieldConnect</div><h2>Centro de operaciones</h2><p class="login-description">Inicia sesión con tu cuenta de Administrador o Directivo.</p><label>Correo electrónico<input type="email" name="email" autocomplete="username" required placeholder="usuario@empresa.com"></label><label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label><button class="primary" type="submit">Entrar a la plataforma <span aria-hidden="true">→</span></button><p id="login-error" class="error" role="alert">${esc(error||'')}</p><p class="login-note">Acceso autorizado · FieldConnect Group</p><nav class="login-legal" aria-label="Información legal" aria-describedby="login-legal-help"><a href="./aviso-de-privacidad.html" target="_blank" rel="noopener noreferrer">Aviso de privacidad</a><a href="./politica-de-cookies.html" target="_blank" rel="noopener noreferrer">Política de cookies</a><a href="./terminos-de-uso.html" target="_blank" rel="noopener noreferrer">Términos de uso</a></nav><p class="login-legal-help" id="login-legal-help">Los documentos se abren en otra pestaña.</p></form></section></main>`;
+ app.innerHTML=`<main class="login-page"><section class="login-story"><div class="login-brand"><img class="official-logo" src="./assets/brand-mark.svg" alt="SaaS"><span>SaaS<br><small>WORKSPACE</small></span></div><div class="story-copy"><div class="eyebrow">Tu espacio de trabajo</div><h1>Tu operación.<br><span>En conexión.</span></h1><p>Personas, servicios y resultados en un solo centro de control.</p><div class="story-flow"><span>Coordina</span><span>Supervisa</span><span>Resuelve</span></div></div><p class="story-footer">Un espacio para gestionar tu trabajo.</p></section><section class="login-side"><form id="login-form" class="panel login-panel"><div class="eyebrow">Bienvenido a SaaS</div><h2>Centro de operaciones</h2><p class="login-description">Inicia sesión con tu cuenta de Administrador o Directivo.</p><label>Correo electrónico<input type="email" name="email" autocomplete="username" required placeholder="usuario@empresa.com"></label><label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label><button class="primary" type="submit">Entrar a la plataforma <span aria-hidden="true">→</span></button><p id="login-error" class="error" role="alert">${esc(error||'')}</p><p class="login-note">Acceso autorizado · SaaS</p><nav class="login-legal" aria-label="Información legal" aria-describedby="login-legal-help"><a href="./aviso-de-privacidad.html" target="_blank" rel="noopener noreferrer">Aviso de privacidad</a><a href="./politica-de-cookies.html" target="_blank" rel="noopener noreferrer">Política de cookies</a><a href="./terminos-de-uso.html" target="_blank" rel="noopener noreferrer">Términos de uso</a></nav><p class="login-legal-help" id="login-legal-help">Los documentos se abren en otra pestaña.</p></form></section></main>`;
 }
 function logout(showMessage) {
   dialogGeneration++;activeAppDialog?.cancel();
@@ -197,7 +197,7 @@ async function endSession(button){
  catch(err){if(err.status!==401)toast('No se pudo cerrar la sesión en el servidor. Revisa tu conexión y vuelve a intentar.',true);}
  finally{done();}
 }
-const authChannel=typeof window.BroadcastChannel==='function'?new window.BroadcastChannel('fieldconnect-auth'):null;
+const authChannel=typeof window.BroadcastChannel==='function'?new window.BroadcastChannel('saas-auth'):null;
 if(authChannel)authChannel.onmessage=event=>{if(event.data==='logout')logout(false);};
 async function loadTickets({page=state.page,pageSize=state.pageSize}={}) {
   const request=++state.ticketsRequest,token=state.token;
@@ -247,7 +247,7 @@ function renderDashboard() {
   const list = state.tickets;
   const counts = state.summary || {total:0,open:0,ready:0,active:0,done:0};
   const title = u.role === "admin" ? "Panel administrativo" : "Centro de control ejecutivo";
-  app.innerHTML = '<div class="app-shell"><header class="topbar"><div class="brand"><img class="official-logo nav-logo" src="./assets/fieldconnect-logo-clean.png" alt="Logo oficial">FieldConnect <span>Group</span></div>' +
+  app.innerHTML = '<div class="app-shell"><header class="topbar"><div class="brand"><img class="official-logo nav-logo" src="./assets/brand-mark.svg" alt="SaaS">SaaS</div>' +
     '<div class="user-box"><div class="avatar">' + esc((u.name || "U").slice(0,1).toUpperCase()) + '</div><div><div class="user-name">' + esc(u.name) +
     '</div><div class="role-tag">' + esc(ROLE[u.role]) + '</div></div>'+notificationButton()+'<button class="quiet" data-act="password">Contraseña</button><button class="quiet" id="logout">Salir</button></div></header><main class="layout">' +
     '<nav class="workspace-tabs" aria-label="Secciones"><button data-act="services" aria-pressed="'+(state.view==='services')+'">Tickets y operación</button><button data-act="analytics" aria-pressed="'+(state.view==='analytics')+'">Analítica y reportes</button></nav><div id="workspace-main">'+
@@ -265,7 +265,7 @@ function renderDashboard() {
       '<option value="' + k + '"' + (state.filter === k ? ' selected' : '') + '>' + STATUS[k] + '</option>').join("") +
     '</select><button class="secondary" id="refresh">Actualizar</button></div><div class="ticket-list">' +
     (list.length ? list.map(card).join("") : '<div class="empty"><strong>No hay tickets para mostrar</strong><p>Cambia los filtros o actualiza la lista.</p></div>') +
-    '</div>'+ticketPagination()+'</section></div></main><footer class="site-footer">FieldConnect Group · Conectando tecnología en todas partes</footer></div>';
+    '</div>'+ticketPagination()+'</section></div></main><footer class="site-footer">SaaS · Un espacio para gestionar tu trabajo</footer></div>';
   if(u.role==='director')document.querySelector('.workspace-tabs').insertAdjacentHTML('beforeend','<button data-act="personnel" aria-pressed="'+(state.view==='personnel')+'">Empleados y accesos</button>');
   if(state.view==='personnel')showPersonnel();
   if(state.view==='analytics')showAnalytics();
@@ -791,7 +791,7 @@ function startNotifications(){
  if(typeof window.createNotificationStream!=='function')return;
  stopNotifications();
  refreshNotifications({silent:true});
- const token=state.token,url=new URL((window.FIELDCONNECT_CONFIG?.apiBase||'')+'/api/notifications/live',window.location.href);
+ const token=state.token,url=new URL((window.SAAS_CONFIG?.apiBase||'')+'/api/notifications/live',window.location.href);
  url.protocol=url.protocol==='https:'?'wss:':'ws:';
  const changed=()=>{
    if(token!==state.token||state.notificationChangeTimer)return;

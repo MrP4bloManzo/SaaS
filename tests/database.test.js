@@ -18,9 +18,9 @@ test('isolated schema preserves existing public tables and generates tracking',a
   const db=new PGlite();
   try {
     await db.exec('CREATE TABLE public.tickets(id uuid PRIMARY KEY, marker text);');
-    await db.exec(schemaBundle('fieldconnect'));
-    await db.exec("SET search_path TO fieldconnect;"+sql('seed-demo.sql'));
-    assert.equal((await db.query("SELECT site_id FROM fieldconnect.tickets WHERE folio='FC-EJEMPLO-001'")).rows[0].site_id,'000001');
+    await db.exec(schemaBundle('saas'));
+    await db.exec("SET search_path TO saas;"+sql('seed-demo.sql'));
+    assert.equal((await db.query("SELECT site_id FROM saas.tickets WHERE folio='FC-EJEMPLO-001'")).rows[0].site_id,'000001');
     assert.equal((await db.query("SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='tickets' AND column_name='marker'")).rows.length,1);
   } finally { await db.close(); }
 });
@@ -64,7 +64,7 @@ test('migration, catalogs, tracking and the two authorized logins',async t=>{
   await db.query("UPDATE users SET password_hash=$1",[hash]);
   await db.query("INSERT INTO users(name,email,password_hash,role) VALUES('Director','director@example.com',$1,'director')",[hash]);
   // Connect the real HTTP handlers to an isolated PostgreSQL engine.
-  process.env.JWT_SECRET='test-secret-for-fieldconnect-at-least-32-characters';
+  process.env.JWT_SECRET='test-secret-for-saas-at-least-32-characters';
   const {pool}=require('../src/db');
   pool.query=(...args)=>db.query(...args).then(r=>({...r,rowCount:r.affectedRows ?? r.rows.length}));
   pool.connect=async()=>({query:pool.query,release(){}});
@@ -77,7 +77,7 @@ test('migration, catalogs, tracking and the two authorized logins',async t=>{
     if(String(url).includes('/bucket/'))return Response.json({public:false});
     const key=String(url).split('/object/')[1];
     if(key.startsWith('sign/'))return Response.json({signedURL:'/object/sign/'+key.slice(5)+'?token=test'});
-    if(options.method==='DELETE'){for(const path of JSON.parse(options.body).prefixes)objects.delete('fieldconnect-evidence/'+path);return Response.json({});}
+    if(options.method==='DELETE'){for(const path of JSON.parse(options.body).prefixes)objects.delete('saas-evidence/'+path);return Response.json({});}
     if(onStorageUpload)await onStorageUpload();
     objects.set(key,{bytes:options.body,mime:options.headers['Content-Type']});return Response.json({});
   };
@@ -386,16 +386,16 @@ test('migration, catalogs, tracking and the two authorized logins',async t=>{
         const result=await api('/api/tickets/'+made.ticket.id+'/evidence/upload','POST',{label:'Confirmación perdida',filename:'prueba.pdf',mime_type:'application/pdf',data:Buffer.from('%PDF-1.4').toString('base64')},admin.token);
         assert.equal(result.status,500);
         const evidence=(await db.query('SELECT storage_path FROM ticket_evidence WHERE ticket_id=$1',[made.ticket.id])).rows[0];assert.ok(evidence);
-        assert.ok(objects.has('fieldconnect-evidence/'+evidence.storage_path));
+        assert.ok(objects.has('saas-evidence/'+evidence.storage_path));
       }finally{onStorageUpload=null;pool.connect=originalConnect;}
     });
     await t.test('reconciliation cleans expired orphan uploads and preserves registered evidence',async()=>{
       const orphan=ticket.id+'/orphan-test.pdf',registered=(await db.query('SELECT storage_path FROM ticket_evidence WHERE storage_path IS NOT NULL LIMIT 1')).rows[0].storage_path;
-      objects.set('fieldconnect-evidence/'+orphan,{bytes:new Uint8Array([1]),mime:'application/pdf'});
+      objects.set('saas-evidence/'+orphan,{bytes:new Uint8Array([1]),mime:'application/pdf'});
       for(const path of [orphan,registered])await db.query("INSERT INTO evidence_uploads(storage_path,ticket_id,requested_by,expires_at) VALUES($1,$2,$3,NOW()-INTERVAL '1 hour') ON CONFLICT(storage_path) DO UPDATE SET state='pending',expires_at=NOW()-INTERVAL '1 hour'",[path,ticket.id,admin.user.id]);
       assert.equal((await api('/api/auth/me','GET',null,director.token)).status,200);
-      for(let i=0;i<50&&objects.has('fieldconnect-evidence/'+orphan);i++)await new Promise(resolve=>setTimeout(resolve,20));
-      assert.equal(objects.has('fieldconnect-evidence/'+orphan),false);assert.equal(objects.has('fieldconnect-evidence/'+registered),true);
+      for(let i=0;i<50&&objects.has('saas-evidence/'+orphan);i++)await new Promise(resolve=>setTimeout(resolve,20));
+      assert.equal(objects.has('saas-evidence/'+orphan),false);assert.equal(objects.has('saas-evidence/'+registered),true);
       assert.equal((await db.query('SELECT count(*)::int n FROM evidence_uploads WHERE storage_path=$1',[orphan])).rows[0].n,0);
       await db.query("UPDATE evidence_uploads SET state='finalized' WHERE storage_path=$1",[registered]);
     });

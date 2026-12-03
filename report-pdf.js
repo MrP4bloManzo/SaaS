@@ -14,7 +14,7 @@ function normalizeOptions(options={}){
 }
 function buildReport({jsPDF,autoTable,data,options={},assets,generatedBy,generatedAt=new Date()}){
   options=normalizeOptions(options);
-  if(!data?.period||!data.summary||!assets?.logo||!assets?.regular||!assets?.bold)throw new Error('Faltan los datos o recursos de la empresa para generar el PDF.');
+  if(!data?.period||!data.summary||!assets?.regular||!assets?.bold)throw new Error('Faltan los datos o recursos de la empresa para generar el PDF.');
   const doc=new jsPDF({unit:'mm',format:'a4',compress:true});
   doc.addFileToVFS('NotoSans-Regular.ttf',assets.regular);doc.addFont('NotoSans-Regular.ttf','NotoSans','normal');
   doc.addFileToVFS('NotoSans-Bold.ttf',assets.bold);doc.addFont('NotoSans-Bold.ttf','NotoSans','bold');
@@ -22,7 +22,7 @@ function buildReport({jsPDF,autoTable,data,options={},assets,generatedBy,generat
   const navy=[22,58,95],blue=[51,102,153],muted=[99,115,133],ink=[30,41,59],teal=[17,115,108];
   const left=18,width=174,bottom=274;
   let y=46;
-  doc.setProperties({title:options.title,subject:'FieldConnect Group - '+data.period.from+' a '+data.period.to,author:clean(generatedBy||'FieldConnect Group'),creator:'FieldConnect Group'});
+  doc.setProperties({title:options.title,subject:'SaaS - '+data.period.from+' a '+data.period.to,author:clean(generatedBy||'SaaS'),creator:'SaaS'});
   doc.setCreationDate(generatedAt);
   function ensure(height){if(y+height>bottom){doc.addPage();y=46;}}
   function paragraph(text,size=9,color=ink,bold=false){
@@ -46,7 +46,7 @@ function buildReport({jsPDF,autoTable,data,options={},assets,generatedBy,generat
   const groups={day:'Por día',week:'Por semana',month:'Por mes'};
   const emitted=generatedAt.toLocaleString('es-MX',{dateStyle:'long',timeStyle:'short',timeZone:'America/Mexico_City'});
   table(['Datos del reporte','Información'],[
-    ['Preparado para',options.recipient||'Dirección y Administración'],['Elaborado por',clean(generatedBy||'FieldConnect Group')],
+    ['Preparado para',options.recipient||'Dirección y Administración'],['Elaborado por',clean(generatedBy||'SaaS')],
     ['Fecha de emisión',emitted],['Zona horaria','America/Mexico_City'],['Agrupación de tendencia',groups[data.period.group]||data.period.group],
     ['Alcance',options.sections.map(k=>SECTIONS[k]).join(' · ')]
   ],{0:{cellWidth:40,fontStyle:'bold'}});
@@ -96,15 +96,15 @@ function buildReport({jsPDF,autoTable,data,options={},assets,generatedBy,generat
   if(!s.created&&!s.closed)paragraph('Sin altas ni cierres en el periodo seleccionado. No se infieren resultados ni satisfacción.',9,muted,true);
   const count=doc.getNumberOfPages();
   for(let page=1;page<=count;page++){
-    doc.setPage(page);doc.addImage(assets.logo,'PNG',left,8,36,24.74,undefined,'FAST');
-    doc.setFont('NotoSans','bold');doc.setFontSize(11);doc.setTextColor(...navy);doc.text('FieldConnect Group',61,17);
-    doc.setFont('NotoSans','normal');doc.setFontSize(8);doc.setTextColor(...muted);doc.text('OPERACIONES DE INGENIERÍA DE CAMPO',61,23);
+    doc.setPage(page);doc.setFillColor(99,91,255);doc.roundedRect(left,10,25,22,4,4,'F');doc.setFillColor(255,255,255);doc.roundedRect(left+5,15,6,12,1.5,1.5,'F');doc.roundedRect(left+14,15,6,5,1.5,1.5,'F');doc.roundedRect(left+14,22,6,5,1.5,1.5,'F');
+    doc.setFont('NotoSans','bold');doc.setFontSize(11);doc.setTextColor(...navy);doc.text('SaaS',61,17);
+    doc.setFont('NotoSans','normal');doc.setFontSize(8);doc.setTextColor(...muted);doc.text('GESTIÓN DE SERVICIOS Y EQUIPO',61,23);
     doc.setDrawColor(...blue);doc.setLineWidth(.5);doc.line(left,36,192,36);
     doc.setDrawColor(219,227,235);doc.setLineWidth(.2);doc.line(left,281,192,281);
-    doc.setFontSize(7);doc.setTextColor(...muted);doc.text('FieldConnect Group | '+data.period.from+' al '+data.period.to,left,286);doc.text('Página '+page+' de '+count,192,286,{align:'right'});
+    doc.setFontSize(7);doc.setTextColor(...muted);doc.text('SaaS | '+data.period.from+' al '+data.period.to,left,286);doc.text('Página '+page+' de '+count,192,286,{align:'right'});
   }
   return doc;
 }
 const exported={SECTIONS,normalizeOptions,buildReport};
-if(typeof module==='object'&&module.exports)module.exports=exported;else root.FieldConnectPDF=exported;
+if(typeof module==='object'&&module.exports)module.exports=exported;else root.SaaSPDF=exported;
 })(typeof window!=='undefined'?window:globalThis);

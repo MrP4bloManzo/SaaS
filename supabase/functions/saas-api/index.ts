@@ -10,7 +10,7 @@ import createSessionAuth from './shared/session-auth.js';
 
 const sql=postgres(Deno.env.get('SUPABASE_DB_URL')!,{
   max:1,prepare:false,idle_timeout:20,connect_timeout:10,
-  connection:{search_path:Deno.env.get('DATABASE_SCHEMA') || 'fieldconnect_saas'},
+  connection:{search_path:Deno.env.get('DATABASE_SCHEMA') || 'saas'},
 });
 const query=(client:any)=>async(text:string,params:unknown[]=[])=>{
   const rows=await client.unsafe(text,params);
@@ -38,7 +38,7 @@ Deno.serve(async(request:Request)=>{
   };
   if(origin&&!allowedOrigins.has(origin))return Response.json({error:'Origen no permitido.'},{status:403,headers});
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
-  const pathname=new URL(request.url).pathname.replace(/^\/(?:functions\/v1\/)?fieldconnect-api/,'');
+  const pathname=new URL(request.url).pathname.replace(/^\/(?:functions\/v1\/)?[^/]+(?=\/api(?:\/|$))/,'');
   if(pathname==='/api/notifications/live'){
     if(request.method!=='GET'||request.headers.get('upgrade')?.toLowerCase()!=='websocket')return Response.json({error:'Se requiere WebSocket.'},{status:426,headers});
     const {socket,response}=Deno.upgradeWebSocket(request);

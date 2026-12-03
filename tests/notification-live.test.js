@@ -39,7 +39,7 @@ test('broker subscribes privately to only the server-selected account topic',asy
   const client={channel(name,options){topic=name;config=options;return channel;},async removeChannel(){removed++;status('CLOSED');},realtime:{disconnect(){disconnected++;}}};
   const subscribe=createNotificationSubscription(()=>client,'https://example.test','server-only');
   const stop=await subscribe('42',()=>changes++,()=>assert.fail('Unexpected error'));
-  assert.equal(topic,'fieldconnect:notifications:42');assert.equal(config.config.private,true);emit();assert.equal(changes,1);
+  assert.equal(topic,'saas:notifications:42');assert.equal(config.config.private,true);emit();assert.equal(changes,1);
   await stop();await stop();emit();assert.equal(changes,1);assert.equal(removed,1);assert.equal(disconnected,1);
 });
 function browserStream(){

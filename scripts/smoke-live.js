@@ -1,7 +1,7 @@
 // Run only after deployment. Reads private local credentials; never prints them.
 const fs=require('fs');
 const assert=require('node:assert/strict');
-const base='https://qgfnfpxjenjzmmdctqtp.supabase.co/functions/v1/fieldconnect-api';
+const base='https://qgfnfpxjenjzmmdctqtp.supabase.co/functions/v1/saas-api';
 const accounts=JSON.parse(fs.readFileSync('.local/access-accounts.json','utf8'));
 async function api(path,method='GET',body,token) {
   const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json','Idempotency-Key':require('crypto').randomUUID(),Origin:'https://mrp4blomanzo.github.io',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});

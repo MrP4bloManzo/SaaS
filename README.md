@@ -1,20 +1,24 @@
-# FieldConnect SaaS
+# SaaS
 
-Copia independiente de FieldConnect para comenzar su conversión a un servicio por suscripción. El proyecto original permanece en `../FieldConnect`.
+Aplicación de gestión de servicios, personal, seguimiento y reportes con identidad neutral.
 
-## Arrancar aquí
+## Usar la aplicación
 
-Requisitos: Node.js 20 o posterior y dependencias instaladas. En una instalación nueva: `npm ci`.
+- Web: https://mrp4blomanzo.github.io/SaaS/
+- API: https://qgfnfpxjenjzmmdctqtp.supabase.co/functions/v1/saas-api
+- Los accesos privados se conservan en `.local/ACCESOS-SAAS-PRODUCCION.txt`.
+
+## Desarrollo local
+
+Requiere Node.js 20 o posterior. Instala las dependencias con `npm ci` y ejecuta:
 
 ```powershell
 npm run dev:saas
 ```
 
-Abre `http://127.0.0.1:3100`. El primer arranque crea una cuenta directiva con contraseña aleatoria; consulta `.local/ACCESOS-SAAS.txt`. Los datos se conservan en `.local/saas-db` al reiniciar. Puedes cambiar el puerto con `$env:SAAS_PORT='3101'`.
+Abre `http://127.0.0.1:3100`. La cuenta local está en `.local/ACCESOS-SAAS.txt`. Los datos de desarrollo se guardan en `.local/saas-db` y son independientes de producción.
 
-Este modo usa una base embebida local independiente, sin configurar PostgreSQL, Docker ni Supabase. No activa almacenamiento remoto de evidencias ni Realtime. Todavía no incorpora organizaciones, suscripciones o cobros.
-
-## Validar y construir
+## Verificar y construir
 
 ```powershell
 npm test
@@ -22,10 +26,8 @@ npm run build:web
 npm run build:edge
 ```
 
-Si un sandbox de Windows produce `EPERM` al resolver la ruta del perfil, configura solo para esa terminal `$env:NODE_OPTIONS='--preserve-symlinks --preserve-symlinks-main'` y repite el comando.
+Si el sandbox de Windows impide resolver la ruta del perfil, configura `$env:NODE_OPTIONS='--preserve-symlinks --preserve-symlinks-main'` en esa terminal.
 
-Para un PostgreSQL propio, `.env.example` contiene valores locales para una base y esquema `fieldconnect_saas`; `npm run db:init` y `npm start` usan esa configuración. No reutilices las credenciales del original. No hay despliegues automáticos ni remoto Git configurado.
+GitHub Actions verifica y publica la interfaz al actualizar `main`. La API se despliega por separado en Supabase. Consulta [la configuración de despliegue](docs/DEPLOYMENT.md).
 
-El estado implementado y las siguientes etapas están en [docs/SAAS.md](docs/SAAS.md).
-
-La configuración de publicación está documentada en [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+La identidad es neutral. Esta versión conserva los módulos de operación actuales; no añade organizaciones múltiples, suscripciones ni cobros.

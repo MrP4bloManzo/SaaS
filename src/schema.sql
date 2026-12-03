@@ -126,7 +126,7 @@ LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
 BEGIN
   IF TG_OP='UPDATE' AND NEW.read_at IS NOT DISTINCT FROM OLD.read_at THEN RETURN NULL; END IF;
   IF pg_catalog.to_regprocedure('realtime.send(jsonb,text,text,boolean)') IS NOT NULL THEN
-    PERFORM realtime.send('{}'::jsonb,'changed','fieldconnect:notifications:'||NEW.user_id::text,true);
+    PERFORM realtime.send('{}'::jsonb,'changed','saas:notifications:'||NEW.user_id::text,true);
   END IF;
   RETURN NULL;
 END;

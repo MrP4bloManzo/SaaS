@@ -11,16 +11,16 @@ async function main() {
   fs.mkdirSync(local, { recursive: true });
   // No cargar .env ni permitir que el entorno heredado conecte a producción.
   process.env.NODE_ENV = 'development';
-  process.env.DATABASE_SCHEMA = 'fieldconnect_saas';
+  process.env.DATABASE_SCHEMA = 'saas';
   process.env.SUPABASE_URL = '';
   process.env.SUPABASE_SERVICE_ROLE_KEY = '';
   process.env.PORT = process.env.SAAS_PORT || '3100';
   process.env.WEB_ORIGIN = 'http://localhost:' + process.env.PORT;
   const pool = createLocalPool(path.join(local, 'saas-db'));
   require.cache[require.resolve('../src/db')] = { exports: { pool } };
-  await pool.initialize(schemaBundle('fieldconnect_saas'));
-  await pool.query('SET search_path TO fieldconnect_saas');
-  const email = 'directivo@fieldconnect-saas.local';
+  await pool.initialize(schemaBundle('saas'));
+  await pool.query('SET search_path TO saas');
+  const email = 'directivo@saas.local';
   const exists = await pool.query('SELECT id FROM users WHERE email=$1', [email]);
   if (!exists.rows.length) {
     const password = crypto.randomBytes(18).toString('base64url');
@@ -29,7 +29,7 @@ async function main() {
   }
   const app = require('../src/server');
   const server = app.listen(Number(process.env.PORT), '127.0.0.1', () => {
-    console.log(`FieldConnect SaaS local: http://127.0.0.1:${process.env.PORT}`);
+    console.log(`SaaS local: http://127.0.0.1:${process.env.PORT}`);
     console.log('Acceso de desarrollo: .local/ACCESOS-SAAS.txt');
     console.log('Datos independientes en .local/saas-db. Sin Storage ni Realtime remotos.');
   });

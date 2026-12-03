@@ -1,6 +1,6 @@
 // Server-only adapter. Credentials never leave the backend.
 function createEvidenceStorage({baseUrl,apiKey,fetchImpl=fetch}) {
-  const bucket='fieldconnect-evidence';
+  const bucket='saas-evidence';
   const root=String(baseUrl||'').replace(/\/$/,'');
   const objectPath=path=>bucket+'/'+path.split('/').map(encodeURIComponent).join('/');
   const unavailable=()=>Object.assign(new Error('No se pudo acceder al almacenamiento. Intenta nuevamente.'),{status:503});

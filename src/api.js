@@ -101,7 +101,7 @@ async function reconcileEvidence(){
     await pool.query("DELETE FROM evidence_uploads WHERE storage_path IN (SELECT storage_path FROM evidence_uploads WHERE state='finalized' LIMIT 100)");
   }finally{reconciliationRunning=false;}
 }
-app.get("/api/health", (_req, res) => res.json({ ok: true, service: "FieldConnect Group", version:'security-12' }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, service: "SaaS", version:'security-12' }));
 
 app.post("/api/auth/login", asyncRoute(async (req, res) => {
   const body=req.body||{},browser=req.headers['x-fc-client']==='browser';

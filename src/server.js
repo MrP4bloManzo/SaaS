@@ -41,7 +41,7 @@ function enableNotificationSockets(server){
 app.enableNotificationSockets=enableNotificationSockets;
 if (require.main === module) {
   const port = Number(process.env.PORT || 3000);
-  const server=app.listen(port, () => console.log("FieldConnect Group escuchando en el puerto " + port));
+  const server=app.listen(port, () => console.log("SaaS escuchando en el puerto " + port));
   enableNotificationSockets(server);
 }
 module.exports = app;
