@@ -20,6 +20,8 @@ Abre `http://127.0.0.1:3100`. La cuenta local está en `.local/ACCESOS-SAAS.txt`
 
 ## Demos por empresa
 
+GlobalSolutions tiene un [recorrido web interactivo sin registro](https://mrp4blomanzo.github.io/SaaS/demos/globalsolutions/) con datos ficticios. Sus cambios se guardan solo en el navegador y la muestra se puede reiniciar.
+
 Las demos publicadas usan enlaces propios, por ejemplo `https://mrp4blomanzo.github.io/SaaS/?demo=nibble-internet`. Los accesos y mensajes para compartir se guardan únicamente en `.local/company-demos/PARA-ENVIAR.md`. Consulta el [modo de uso](docs/DEMOS.md).
 
 Para pruebas locales independientes, ejecuta `npm run demos:prepare`; sus accesos están en `.local/company-demos/ACCESOS.md`.

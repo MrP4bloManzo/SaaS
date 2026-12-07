@@ -1,5 +1,15 @@
 # Demos por empresa
 
+## Recorrido web de GlobalSolutions
+
+Enlace directo: https://mrp4blomanzo.github.io/SaaS/demos/globalsolutions/
+
+Es una vista previa interactiva, sin registro, para mostrar en unos tres minutos el seguimiento de una instalación de cámaras, su avance, checklist, evidencia ficticia y cierre. Incluye servicios de redes, soporte y proyectos web, directorio de ejemplo, búsqueda y filtros, creación de servicios ficticios y descarga de PDF y CSV.
+
+Esta demostración funciona completamente en el navegador. No se conecta a la API ni a bases de datos de producción. Los cambios se conservan en el almacenamiento local con la clave `gs-operations-demo-v1`; el botón **Reiniciar** restaura únicamente esta muestra. Cada navegador tiene su propia copia. No introducir datos reales. Las evidencias son documentos generados de ejemplo, no archivos de instalaciones reales.
+
+Los archivos fuente están en `public/demos/globalsolutions/` y se incluyen en `npm run build:web`. Las bibliotecas de PDF y las fuentes se sirven desde los recursos existentes del SaaS. La demo no modifica los accesos ni las demos autenticadas descritas abajo.
+
 ## Demos publicadas
 
 Cada empresa tiene un enlace `https://mrp4blomanzo.github.io/SaaS/?demo=<empresa>`. La interfaz comparte los archivos estáticos; cada demo utiliza su propia API `demo-<empresa>`, esquema privado `demo_<empresa>`, cookie de sesión, bucket privado y canal de notificaciones. El esquema queda fijado en el código de cada API y no se elige mediante parámetros de la solicitud. Las tablas tienen RLS y los roles públicos no tienen permisos sobre los esquemas privados.
